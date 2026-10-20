@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Street Legends 3D</title>
+<style>
+:root{--glass:rgba(8,14,23,.78);--line:rgba(255,255,255,.18);--text:#f5f7fb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
+.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:14px;padding:11px 14px;box-shadow:0 8px 28px #0004}
+.brand{font-weight:900;letter-spacing:1.3px;font-size:15px}.sub{font-size:11px;color:#aebdca;margin-top:3px}
+#objective{font-size:12px;line-height:1.5;max-width:260px;text-align:right}
+#bottom{position:fixed;bottom:16px;left:16px;right:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
+#mapbox{width:220px;height:145px;padding:7px;position:relative;flex-shrink:0}
+#map{width:100%;height:100%;border-radius:8px;display:block;background:#18242a}
+.maplabel{position:absolute;top:11px;left:13px;font-size:9px;font-weight:800;letter-spacing:1.2px;text-shadow:0 1px 3px #000}
+#hint{max-width:390px;text-align:center;font-size:12px;line-height:1.5}
+#speedbox{min-width:132px;text-align:right}
+#speed{font-size:30px;font-weight:900;line-height:1}.unit{font-size:10px;color:#9eafbc;letter-spacing:1px}
+#vehicleName{font-size:11px;color:#c5d4df;margin-top:5px}
+#crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff8;pointer-events:none;display:none}
+#toast{position:fixed;top:83px;left:50%;transform:translateX(-50%);padding:9px 14px;background:#07111ddd;border:1px solid var(--line);border-radius:10px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(130deg,#07101de8,#0a1827b8);z-index:5}
+.startcard{width:min(520px,calc(100% - 32px));padding:28px;background:#0a1422f2;border:1px solid #ffffff26;border-radius:20px;box-shadow:0 25px 80px #0008}
+h1{margin:0 0 8px;font-size:clamp(28px,6vw,43px);letter-spacing:-1.5px}.accent{color:#61e6bc}.intro{color:#bdcbd7;line-height:1.55;font-size:14px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
+.control{padding:10px;border-radius:10px;background:#ffffff09;border:1px solid #ffffff14;font-size:12px;color:#d6e0e9}
+kbd{display:inline-block;min-width:24px;text-align:center;padding:3px 6px;background:#273746;border:1px solid #ffffff20;border-radius:5px;color:white;font:700 11px monospace;margin-right:5px}
+button{border:0;border-radius:10px;background:#61e6bc;color:#062017;font-weight:900;padding:13px 18px;cursor:pointer;width:100%;font-size:14px}
+.note{font-size:11px;color:#7f95a6;margin-top:12px;line-height:1.5}
+@media(max-width:600px){#mapbox{width:145px;height:105px}#hint{display:none}#speed{font-size:24px}#objective{max-width:170px;font-size:10px}.brand{font-size:12px}.panel{padding:9px 10px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top">
+  <div class="panel"><div class="brand">STREET <span class="accent">LEGENDS</span> 3D</div><div class="sub">OPEN CITY • FREE ROAM</div></div>
+  <div class="panel" id="objective">EXPLORE THE CITY<br><span style="color:#9eafbc">Find a vehicle and press E</span></div>
+</div>
+<div id="bottom">
+  <div class="panel" id="mapbox"><canvas id="map" width="420" height="270"></canvas><div class="maplabel">CITY MAP</div></div>
+  <div class="panel" id="hint">WASD / Arrow Keys: Move &nbsp; • &nbsp; E: Enter / Exit<br>Shift: Sprint / Boost &nbsp; • &nbsp; Mouse: Look around</div>
+  <div class="panel" id="speedbox"><div id="speed">000</div><div class="unit">KM/H</div><div id="vehicleName">ON FOOT</div></div>
+</div>
+<div id="toast"></div><div id="crosshair">＋</div>
+<div id="start"><div class="startcard">
+  <h1>Street Legends <span class="accent">3D</span></h1>
+  <p class="intro">एक छोटे playable 3D open-world शहर में घूमो, NPCs और ट्रैफिक देखो, किसी भी पास की गाड़ी में बैठो और अपनी मर्ज़ी से ड्राइव करो।</p>
+  <div class="controls">
+    <div class="control"><kbd>W A S D</kbd> चलना / ड्राइव</div>
+    <div class="control"><kbd>E</kbd> गाड़ी में बैठना / उतरना</div>
+    <div class="control"><kbd>SHIFT</kbd> दौड़ना / बूस्ट</div>
+    <div class="control"><kbd>MOUSE</kbd> कैमरा घुमाना</div>
+  </div>
+  <button id="play">PLAY GAME</button>
+  <div class="note">Best on desktop Chrome/Edge. यह शुरुआती prototype है; Three.js लोड होने के लिए इंटरनेट चाहिए।</div>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const root=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91c7e6); scene.fog=new THREE.Fog(0x91c7e6,100,310);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd8efff,0x5a6256,2.0));
+const sun=new THREE.DirectionalLight(0xfff0d7,2.2);sun.position.set(-70,100,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const grass=mat(0x66885d),road=mat(0x303841),sidewalk=mat(0xb8b8a9),lineMat=mat(0xe6d9a1),white=mat(0xf1f2ee),dark=mat(0x18232d),glass= new THREE.MeshStandardMaterial({color:0x75b9d4,roughness:.25,metalness:.2}),rubber=mat(0x15181b);
+function box(parent,w,h,d,material,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const ground=box(scene,600,1,600,grass,0,-.7,0);ground.receiveShadow=true;
+// Road grid and sidewalks
+const roadCoords=[];for(let n=-120;n<=120;n+=40)roadCoords.push(n);
+for(const x of roadCoords){box(scene,12,.12,300,road,x,.0,0);box(scene,2,.18,300,sidewalk,x-7,.05,0);box(scene,2,.18,300,sidewalk,x+7,.05,0);
+ for(let z=-145;z<=145;z+=9)box(scene,.16,.025,3.6,lineMat,x,.075,z);}
+for(const z of roadCoords){box(scene,300,.12,12,road,0,.01,z);box(scene,300,.18,2,sidewalk,0,.05,z-7);box(scene,300,.18,2,sidewalk,0,.05,z+7);
+ for(let x=-145;x<=145;x+=9)box(scene,3.6,.025,.16,lineMat,x,.08,z);}
+const buildingMats=[0x9caab0,0xc8b9a1,0x657c8a,0xd3d1c5,0x7d8d85,0x9e9da7,0xd1b58c].map(c=>mat(c));
+const buildings=[];
+for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){
+ if(Math.abs(gx)>4||Math.abs(gz)>4)continue;
+ // two lots per block
+ for(let k=0;k<2;k++){
+  const x=gx*40+(k===0?-9:9)+(Math.random()-.5)*3;
+  const z=gz*40+(Math.random()-.5)*17;
+  if(Math.random()<.12)continue;
+  const w=8+Math.random()*5,d=8+Math.random()*7,h=8+Math.random()*34;
+  const b=box(scene,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)],x,h/2,z);
+  buildings.push({x,z,w,d,h});
+  // rooftop detail
+  if(Math.random()>.45)box(scene,w*.25,1.3,d*.25,mat(0x56636a),x,h+.65,z);
+  // simple window strips on street-facing side
+  const winmat=new THREE.MeshStandardMaterial({color:0x8bc8d8,emissive:0x17333c,roughness:.35});
+  const floors=Math.floor(h/3.3);
+  for(let f=1;f<floors;f++)for(let j=-1;j<=1;j++){
+   box(scene,.95,.85,.07,winmat,x+j*w*.25,h/2-h*.0 - h/2 + f*3.0,z-d/2-.04);
+  }
+ }
+}
+// trees and street lights
+const trunk=mat(0x634a32),leaf=mat(0x32734c);
+for(let x=-140;x<=140;x+=20)for(let z=-140;z<=140;z+=20){
+ if(Math.abs(x%40)<11||Math.abs(z%40)<11)continue;
+ if(Math.random()>.67){let h=2+Math.random()*1.5;box(scene,.55,h,.55,trunk,x,h/2,z);
+ let crown=new THREE.Mesh(new THREE.SphereGeometry(1.4,8,7),leaf);crown.position.set(x,h+1,z);crown.castShadow=true;scene.add(crown);}
+}
+// Vehicles
+const vehicleColors=[0xe44b42,0x2384c6,0xf0c643,0xeeeeee,0x2d343b,0x39a67b,0x9b62c5,0xef8547,0x17232a,0xb8c2cc];
+const vehicles=[];
+function makeVehicle(x,z,color,type='sedan',angle=0){
+ const g=new THREE.Group();g.position.set(x,.12,z);g.rotation.y=angle;scene.add(g);
+ const isSUV=type==='SUV',isSport=type==='SPORT';
+ const len=isSport?4.1:4.5,w=isSUV?2.05:1.9,bodyH=isSUV?1.05:.72;
+ const body=box(g,w,bodyH,len,mat(color,.35),0,.65,0);body.castShadow=true;
+ box(g,w*.82,isSUV?1.0:.72,len*.48,glass,0,1.35,-.15);
+ box(g,w*.88,.12,len*.28,mat(color,.35),0,1.04,.95);
+ box(g,w*.9,.09,len*.18,mat(color,.35),0,1.0,-1.35);
+ for(const xx of [-w/2-.02,w/2+.02])for(const zz of [-len*.32,len*.32]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,14),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.38,zz);wheel.castShadow=true;g.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.205,12),mat(0xabb5bc,.3));hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub);
+ }
+ const lightMat=new THREE.MeshBasicMaterial({color:0xfff0bf});
+ for(const xx of [-.62,.62])box(g,.28,.16,.07,lightMat,xx,.72,len/2+.025);
+ const rearMat=new THREE.MeshBasicMaterial({color:0xff3030});
+ for(const xx of [-.62,.62])box(g,.28,.16,.07,rearMat,xx,.72,-len/2-.025);
+ const v={g,x,z,angle,speed:0,type,color,len,w,occupied:false,ai:Math.random()>.36,route:Math.random()*Math.PI*2,baseX:x,baseZ:z};
+ vehicles.push(v);return v;
+}
+for(let i=0;i<44;i++){
+ const roadIndex=roadCoords[Math.floor(Math.random()*roadCoords.length)];
+ const horizontal=Math.random()>.5;
+ const lane=(Math.random()>.5?1:-1)*2.7;
+ const pos=-140+Math.random()*280;
+ const type=Math.random()>.78?'SUV':Math.random()>.75?'SPORT':'sedan';
+ makeVehicle(horizontal?pos:roadIndex+lane,horizontal?roadIndex+lane:pos,vehicleColors[i%vehicleColors.length],type,horizontal?(Math.random()>.5?0:Math.PI):(Math.random()>.5?Math.PI/2:-Math.PI/2));
+}
+const npcColors=[0xe8a27a,0x5f8fca,0xd35c4c,0xe0d7b6,0x7e64ad,0x4c9c76,0xe1b84e];
+const npcs=[];
+function makeNPC(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const c=mat(npcColors[Math.floor(Math.random()*npcColors.length)]);
+ const skin=mat([0xe8bd98,0xb87952,0x8b5a3c,0xf0d0af][Math.floor(Math.random()*4)]);
+ box(g,.62,.95,.35,c,0,.92,0);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),skin);head.position.y=1.58;head.castShadow=true;g.add(head);
+ for(const sx of [-.19,.19]){box(g,.16,.65,.18,c,sx,.32,0);}
+ const n={g,x,z,dir:Math.random()*Math.PI*2,phase:Math.random()*6,speed:1+Math.random()*.7};npcs.push(n);
+}
+for(let i=0;i<58;i++){
+ let x,z;
+ if(Math.random()>.5){x=roadCoords[Math.floor(Math.random()*roadCoords.length)]+(Math.random()>.5?8.5:-8.5);z=-145+Math.random()*290;}
+ else {z=roadCoords[Math.floor(Math.random()*roadCoords.length)]+(Math.random()>.5?8.5:-8.5);x=-145+Math.random()*290;}
+ makeNPC(x,z);
+}
+// Player and camera
+const player=new THREE.Group();scene.add(player);player.position.set(2,0,3);
+const playerMat=mat(0x202cdd),skinMat=mat(0xc9946b);
+box(player,.7,1.05,.42,playerMat,0,.85,0);
+const phead=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),skinMat);phead.position.y=1.55;player.add(phead);
+for(const x of [-.2,.2])box(player,.18,.7,.2,mat(0x20252b),x,.32,0);
+const keys={};let activeVehicle=null,heading=0,camYaw=0,camPitch=.25,mouseDown=false,lastX=0,lastY=0,started=false;
+const toastEl=document.querySelector('#toast');
+function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toastEl._timer);toastEl._timer=setTimeout(()=>toastEl.style.opacity=0,2100)}
+function nearVehicle(){let best=null,dist=5;for(const v of vehicles){let d=Math.hypot(v.g.position.x-player.position.x,v.g.position.z-player.position.z);if(d<dist){dist=d;best=v;}}return best;}
+function toggleVehicle(){
+ if(activeVehicle){const v=activeVehicle;activeVehicle=null;player.visible=true;player.position.set(v.g.position.x+Math.cos(v.angle)*2,0,v.g.position.z-Math.sin(v.angle)*2);heading=v.angle;toast('आप गाड़ी से उतर गए');return;}
+ const v=nearVehicle();if(!v){toast('गाड़ी के पास जाओ और फिर E दबाओ');return;}
+ activeVehicle=v;v.ai=false;v.speed=0;v.occupied=true;player.visible=false;toast(v.type+' में बैठ गए — ड्राइव करो!');
+}
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e'&&!e.repeat)toggleVehicle();});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('mousedown',e=>{mouseDown=true;lastX=e.clientX;lastY=e.clientY;});
+window.addEventListener('mouseup',()=>mouseDown=false);
+window.addEventListener('mousemove',e=>{if(mouseDown&&started){camYaw-=(e.clientX-lastX)*.004;camPitch=Math.max(-.15,Math.min(.7,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY;}});
+renderer.domElement.addEventListener('click',()=>{if(started&&document.pointerLockElement!==renderer.domElement&&innerWidth>700)renderer.domElement.requestPointerLock?.();});
+document.addEventListener('pointerlockchange',()=>{});
+document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#start').style.display='none';started=true;toast('शहर में आपका स्वागत है! किसी गाड़ी के पास E दबाएँ');});
+const map=document.querySelector('#map'),ctx=map.getContext('2d');
+function updateMap(){
+ const W=map.width,H=map.height,sx=W/320,sz=H/320;
+ ctx.fillStyle='#253a35';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#3b444b';
+ for(const n of roadCoords){let px=(n+160)*sx,pz=(n+160)*sz;ctx.fillRect(px-6*sx,0,12*sx,H);ctx.fillRect(0,pz-6*sz,W,12*sz);}
+ ctx.fillStyle='#b5b9ac';for(const b of buildings){ctx.fillRect((b.x-b.w/2+160)*sx,(b.z-b.d/2+160)*sz,b.w*sx,b.d*sz);}
+ for(const v of vehicles){ctx.fillStyle=v===activeVehicle?'#fff06a':'#e1a45a';ctx.fillRect((v.g.position.x+160)*sx-2,(v.g.position.z+160)*sz-2,4,4);}
+ for(const n of npcs){ctx.fillStyle='#e9a9a0';ctx.fillRect((n.g.position.x+160)*sx-1,(n.g.position.z+160)*sz-1,2,2);}
+ let p=activeVehicle?activeVehicle.g.position:player.position;
+ ctx.save();ctx.translate((p.x+160)*sx,(p.z+160)*sz);ctx.rotate(-(activeVehicle?activeVehicle.angle:heading));
+ ctx.fillStyle='#66f4ce';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,2);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();
+}
+let last=performance.now(),mapTimer=0;
+function clampCity(o){o.x=Math.max(-151,Math.min(151,o.x));o.z=Math.max(-151,Math.min(151,o.z));}
+function collideBuildings(x,z,r=1.3){for(const b of buildings){if(Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)return true;}return false;}
+function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ // Ambient vehicle traffic: drive along city grid, avoiding excessive overlap
+ for(const v of vehicles){
+  if(v===activeVehicle)continue;
+  if(v.ai){v.route+=dt*.15;v.speed=4.2;const dx=Math.sin(v.route)*.25,dz=Math.cos(v.route)*.25;
+   // Follow a straight road, turn at grid boundaries
+   const p=v.g.position;
+   if(Math.abs(Math.sin(v.angle))<.5){p.z+=Math.sign(Math.cos(v.angle)||1)*v.speed*dt;if(Math.abs(p.z)>145){v.angle+=Math.PI;}}
+   else {p.x+=Math.sign(Math.sin(v.angle))*v.speed*dt;if(Math.abs(p.x)>145){v.angle+=Math.PI;}}
+   // Slightly keep vehicles within bounds
+   p.x=Math.max(-150,Math.min(150,p.x));p.z=Math.max(-150,Math.min(150,p.z));
+  }
+ }
+ for(const n of npcs){
+  n.phase+=dt*n.speed;
+  if(Math.random()<.006)n.dir+=(Math.random()-.5)*1.2;
+  const nx=n.g.position.x+Math.sin(n.dir)*n.speed*dt,nz=n.g.position.z+Math.cos(n.dir)*n.speed*dt;
+  if(Math.abs(nx)<153&&Math.abs(nz)<153&&!collideBuildings(nx,nz,.4)){n.g.position.x=nx;n.g.position.z=nz;}
+  else n.dir+=Math.PI*(.65+Math.random()*.7);
+  n.g.rotation.y=n.dir;
+  // simple leg swing
+ }
+ if(activeVehicle){
+  const v=activeVehicle,forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
+  v.speed+=forward*(keys.shift?24:14)*dt;v.speed*=Math.pow(forward===0?.91:.985,dt*60);v.speed=Math.max(-9,Math.min(keys.shift?31:23,v.speed));
+  v.angle+=turn*dt*(.9+Math.min(Math.abs(v.speed)/10,1.5))*Math.sign(v.speed||1);
+  const oldX=v.g.position.x,oldZ=v.g.position.z;
+  v.g.position.x+=Math.sin(v.angle)*v.speed*dt;v.g.position.z+=Math.cos(v.angle)*v.speed*dt;
+  clampCity(v.g.position);
+  if(collideBuildings(v.g.position.x,v.g.position.z,2)){v.g.position.x=oldX;v.g.position.z=oldZ;v.speed*=-.22;}
+  v.g.rotation.y=v.angle;
+ }else{
+  const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  if(f||s){heading=Math.atan2(s,f)+camYaw;const speed=keys.shift?10:5.5;const nx=player.position.x+Math.sin(heading)*speed*dt,nz=player.position.z+Math.cos(heading)*speed*dt;
+   if(!collideBuildings(nx,player.position.z,.6))player.position.x=nx;
+   if(!collideBuildings(player.position.x,nz,.6))player.position.z=nz;
+   clampCity(player.position);player.rotation.y=heading;
+  }
+ }
+ const target=activeVehicle?activeVehicle.g.position:player.position;
+ const yaw=camYaw+(activeVehicle?activeVehicle.angle:heading);
+ const dist=activeVehicle?10:7.5;
+ const desired=new THREE.Vector3(target.x-Math.sin(yaw)*Math.cos(camPitch)*dist,target.y+(activeVehicle?4.3:3.5)+Math.sin(camPitch)*dist,target.z-Math.cos(yaw)*Math.cos(camPitch)*dist);
+ camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,target.y+(activeVehicle?1.0:1.2),target.z);
+ document.querySelector('#speed').textContent=String(Math.round(activeVehicle?Math.abs(activeVehicle.speed)*4:0)).padStart(3,'0');
+ document.querySelector('#vehicleName').textContent=activeVehicle?activeVehicle.type.toUpperCase():'ON FOOT';
+ document.querySelector('#objective').innerHTML=activeVehicle?'DRIVE & EXPLORE<br><span style="color:#9eafbc">E: Exit vehicle • Shift: Boost</span>':'EXPLORE THE CITY<br><span style="color:#9eafbc">Find a vehicle and press E</span>';
+ if(now-mapTimer>180){updateMap();mapTimer=now;}
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
