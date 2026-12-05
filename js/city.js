@@ -59,6 +59,18 @@ for(let bx=-8;bx<8;bx++)for(let bz=-8;bz<8;bz++){
   if(Math.random()<.4)trees.push([cx+t,cz+s*13.3,rnd(.7,1)]);
  }
 }
+// outposts: small clusters around each roundabout (flat pads from the terrain data)
+for(const o of G.outposts){
+ const hw=G.WORLD.roads[o.k];
+ for(let i=0;i<9;i++){
+  const ang=i*Math.PI*2/9+rnd(-.2,.2),r=rnd(52,70),x=o.x+Math.cos(ang)*r,z=o.z+Math.sin(ang)*r;
+  if(hw.some(q=>Math.hypot(q[0]-x,q[1]-z)<20))continue;
+  const k=Math.random(),w=k<.5?rnd(6,8.5):rnd(8,11),d=k<.5?rnd(6,8.5):rnd(8,11),h=k<.5?rnd(4,6.5):rnd(6,11),c=pick(bright),b={x,z,w,d,h,y0:o.y};
+  const key=Math.floor(x/40)+','+Math.floor(z/40);(G.cells[key]=G.cells[key]||[]).push(b);G.buildings.push(b);
+  win.push({w,h,d,x,y:o.y+h/2,z,color:pick(palette)});
+  flat.push({w:w+.3,h:.3,d:d+.3,x,y:o.y+h+.15,z,color:pick(roofs)});flat.push({w:1.6,h:.25,d:d*.8,x:x-Math.cos(ang)*(w/2+.8),y:o.y+3,z,color:c});
+ }
+}
 mergeBoxes(win,winMat);
 mergeBoxes(flat,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));
 // rounded block slabs (instanced, per-block colour)
@@ -69,19 +81,24 @@ const slabG=new THREE.ExtrudeGeometry(sh,{depth:.15,bevelEnabled:false,curveSegm
 const slabs=new THREE.InstancedMesh(slabG,M(0xffffff,1),blocks.length),dm=new THREE.Object3D(),cc=new THREE.Color();
 blocks.forEach((b,i)=>{dm.position.set(b[0],0,b[1]);dm.updateMatrix();slabs.setMatrixAt(i,dm.matrix);cc.setHex(blockCols[i]);slabs.setColorAt(i,cc)});
 slabs.receiveShadow=true;scene.add(slabs);
-// outskirts: scattered trees
-const L=G.lakes;
-for(let i=0,n=0;i<4000&&n<1800;i++){
- const x=rnd(-800,680),z=rnd(-800,800),r=Math.hypot(x,z);
- if(Math.abs(x)<345&&Math.abs(z)<345)continue;
- if(Math.abs(r-520)<18||Math.abs(x)<12||Math.abs(z)<12||Math.abs(Math.abs(x)-Math.abs(z))<14&&r<400)continue;
- if(Math.abs(z-G.riverZ(x))<G.RW+9||x>670)continue;
- if(L.some(l=>((x-l.x)/(l.rx+14))**2+((z-l.z)/(l.rz+14))**2<1))continue;
- trees.push([x,z,rnd(.9,1.8)]);n++;
+// biome trees: dense pines/forest, sparse grassland, snow pines (kept off roads, city and outposts)
+const roadCells=new Set();
+for(const e of G.E){if(e.grid)continue;for(let q=0;q<=e.len;q+=8){const p=G.ptAt(e,1,q,0);roadCells.add(Math.floor(p.x/14)+','+Math.floor(p.z/14))}}
+const near=(x,z)=>{const a=Math.floor(x/14),b=Math.floor(z/14);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(roadCells.has((a+i)+','+(b+j)))return true;return false};
+const round=trees.map(t=>[t[0],t[1],t[2],0]),pine=[],WD=G.WORLD,xmax=WD.x0+(WD.gw-1)*WD.cell,zmax=WD.z0+(WD.gh-1)*WD.cell;
+for(let i=0;i<90000&&round.length+pine.length<8500;i++){
+ const x=rnd(WD.x0,xmax),z=rnd(WD.z0,zmax);
+ if(Math.abs(x)<350&&Math.abs(z)<350)continue;
+ const c=G.biomeAt(x,z),y=G.terrainY(x,z);if(y<-.4||y>72)continue;
+ const pr=c===3?.5:c===4?.07:c===2?.18:c===5?.05:0;if(Math.random()>pr)continue;
+ if(near(x,z)||G.outposts.some(o=>Math.hypot(x-o.x,z-o.z)<78))continue;
+ ((c===2||(c===3&&Math.random()<.4))?pine:round).push([x,z,rnd(.9,1.9),y]);
 }
-const trunkG=new THREE.CylinderGeometry(.18,.25,2).translate(0,1,0),crownG=new THREE.IcosahedronGeometry(1.5,1).translate(0,3.2,0);
-inst(trunkG,M(0x634a32),trees,(d,t)=>{d.position.set(t[0],.1,t[1]);d.scale.setScalar(t[2])});
-inst(crownG,M(0x32734c),trees,(d,t)=>{d.position.set(t[0],.1,t[1]);d.scale.setScalar(t[2]);d.rotation.y=t[0]});
+const trunkG=new THREE.CylinderGeometry(.18,.25,2).translate(0,1,0),crownG=new THREE.IcosahedronGeometry(1.5,1).translate(0,3.2,0),coneG=new THREE.ConeGeometry(1.5,5,7).translate(0,4.2,0);
+inst(trunkG,M(0x634a32),round,(d,t)=>{d.position.set(t[0],t[3]+.1,t[1]);d.scale.setScalar(t[2])});
+inst(crownG,M(0x32734c),round,(d,t)=>{d.position.set(t[0],t[3]+.1,t[1]);d.scale.setScalar(t[2]);d.rotation.y=t[0]});
+inst(trunkG,M(0x4d3a2a),pine,(d,t)=>{d.position.set(t[0],t[3]+.1,t[1]);d.scale.setScalar(t[2])});
+inst(coneG,M(0x1f5a3a),pine,(d,t)=>{d.position.set(t[0],t[3]+.1,t[1]);d.scale.setScalar(t[2]);d.rotation.y=t[0]});
 // street lights along every road (both sides) + ground glow at night
 const lamps=[];
 for(const e of G.E){
@@ -93,14 +110,4 @@ inst(new THREE.CylinderGeometry(.08,.1,6).translate(0,3,0),M(0x4a5057),lamps,(d,
 inst(new THREE.SphereGeometry(.3,8,6).translate(0,6.1,0),bulbMat,lamps,(d,l)=>d.position.set(l[0],l[1],l[2]),false);
 inst(new THREE.CircleGeometry(6.5,14).rotateX(-Math.PI/2),glowMat,lamps,(d,l)=>d.position.set(l[0],l[1]+.2,l[2]),false);
 G.setNight=k=>{winMat.emissiveIntensity=k*1.1;bulbMat.color.setHex(k>.5?0xffe9a8:0x777777);glowMat.opacity=k*.2};
-// mountains ring (instanced cones + snow caps)
-const mts=[];
-for(let i=0;i<110;i++){
- const a=rnd(0,Math.PI*2),r=rnd(980,1600),x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(x>640)continue;mts.push([x,z,rnd(150,340),rnd(130,400)]);
-}
-const mG=new THREE.ConeGeometry(1,1,7).translate(0,.5,0);
-const mm=inst(mG,M(0xffffff,1),mts,(d,m)=>{d.position.set(m[0],0,m[1]);d.scale.set(m[2],m[3],m[2]);d.rotation.y=m[0]},false);
-mts.forEach((m,i)=>mm.setColorAt(i,cc.setHex(pick([0x66756a,0x74806f,0x7b7f7d]))));
-inst(mG,M(0xf2f5f7,.8),mts,(d,m)=>{d.position.set(m[0],m[3]*.68,m[1]);d.scale.set(m[2]*.32,m[3]*.32,m[2]*.32);d.rotation.y=m[0]},false);
 })();
