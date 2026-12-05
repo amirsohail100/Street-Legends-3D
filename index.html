@@ -3,20 +3,24 @@
 <title>Street Legends 3D</title><link rel="stylesheet" href="css/style.css"></head><body>
 <div id="game"></div>
 <div id="hud" hidden>
- <div class="panel" id="stats"><b>STREET <i>LEGENDS</i></b><div id="money">$0</div></div>
+ <div class="panel" id="stats"><b>STREET <i>LEGENDS</i></b><div id="money">$0</div><div id="wpn"></div></div>
  <div class="panel" id="obj"></div>
- <div class="panel" id="mapbox"><canvas id="map" width="168" height="168"></canvas></div>
- <div class="panel" id="speedbox"><div id="speed">0</div><small>KM/H</small><div id="vname">ON FOOT</div></div>
- <div class="panel" id="hint">WASD chalo/drive • Shift sprint/boost • Space jump/brake • F gaadi • C camera • N time • R respawn • Esc pause</div>
+ <div class="panel" id="mapwrap"><canvas id="map" width="256" height="150"></canvas><div id="hpbar"><div id="hp"></div><span id="hptxt">100</span></div></div>
+ <div class="panel" id="speedbox"><div id="speed">0</div><small>KM/H</small><div id="vname">ON FOOT</div><div id="vstat"></div></div>
+ <div class="panel" id="hint">WASD chalo/drive • Shift sprint • Space jump/brake • F gaadi • V engine • L lights • Q weapon • Click attack • M map • N time • Esc pause</div>
 </div>
+<div id="cross">+</div><div id="flash"></div><div id="wasted" class="off">WASTED</div>
+<div id="fullmap" class="off"><canvas id="fmap" width="720" height="720"></canvas><div class="fmh">M dabao band karne ke liye</div></div>
 <div id="toast"></div>
 <div id="menu" class="overlay"><div class="card">
  <h1>Street Legends <span>3D</span></h1>
- <p id="menuText">Bade open-world shehar mein ghoomo, gaadi chalao aur delivery missions poore karke paisa kamao. Traffic aur pedestrians apne aap chalte hain.</p>
+ <p id="menuText">Bade open-world shehar mein ghoomo: shops, market, nadi, jheel, pul aur pahaad. Gaadi chalao, missions karo, aur NPCs se bhido ya bacho.</p>
  <div class="grid">
   <div><kbd>W A S D</kbd> chalna / drive</div><div><kbd>F</kbd> gaadi mein baithna / utarna</div>
+  <div><kbd>V</kbd> engine start/stop</div><div><kbd>L</kbd> headlights</div>
+  <div><kbd>Q</kbd> fists / pistol</div><div><kbd>CLICK</kbd> punch / fire</div>
   <div><kbd>SHIFT</kbd> sprint / boost</div><div><kbd>SPACE</kbd> jump / handbrake</div>
-  <div><kbd>MOUSE</kbd> camera</div><div><kbd>C</kbd> first-person (paidal)</div>
+  <div><kbd>M</kbd> full map</div><div><kbd>C</kbd> first-person (paidal)</div>
  </div>
  <div class="opts">Graphics <select id="optQ"><option value="high">High</option><option value="low">Low</option></select>
   Time <select id="optT"><option value="0">Auto cycle</option><option value="1">Day</option><option value="2">Night</option></select>
@@ -25,7 +29,9 @@
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" onerror="document.write('<script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/three.js/r149/three.min.js&quot;><\/script>')"></script>
 <script src="js/config.js"></script>
-<script src="js/world.js"></script>
+<script src="js/core.js"></script>
+<script src="js/roads.js"></script>
+<script src="js/city.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/main.js"></script>
 </body></html>
