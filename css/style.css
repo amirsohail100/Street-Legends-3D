@@ -1,0 +1,19 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101820;color:#f5f7fb;font-family:Segoe UI,Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{position:fixed;background:rgba(8,14,23,.78);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(8px);pointer-events:none;font-size:12px}
+#stats{top:14px;left:14px}#stats i{color:#61e6bc;font-style:normal}#money{font-size:22px;font-weight:800;color:#8cf0a8;margin-top:2px}
+#obj{top:14px;right:14px;text-align:right;max-width:280px;line-height:1.5}#obj small{color:#9eafbc}
+#mapbox{left:14px;bottom:14px;width:178px;height:178px;border-radius:50%;padding:4px;overflow:hidden}#map{width:100%;height:100%;border-radius:50%}
+#speedbox{right:14px;bottom:14px;text-align:right}#speed{font-size:32px;font-weight:900;line-height:1}#vname{margin-top:4px;color:#c5d4df}
+#hint{bottom:14px;left:50%;transform:translateX(-50%);text-align:center;max-width:44vw;color:#cfd9e2;line-height:1.5}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);padding:9px 16px;background:#07111de0;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}
+#hud[hidden]{display:none}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(130deg,rgba(7,16,29,.9),rgba(10,24,39,.6));z-index:5}
+.overlay.off{display:none}
+.card{width:min(560px,94vw);padding:26px;background:#0a1422;border:1px solid rgba(255,255,255,.15);border-radius:20px;box-shadow:0 25px 80px #0008}
+h1{margin:0 0 6px;font-size:40px;letter-spacing:-1px}h1 span{color:#61e6bc}p{color:#bdcbd7;line-height:1.5;font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.grid div{padding:9px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px}
+kbd{background:#273746;border-radius:5px;padding:2px 6px;font:700 11px monospace;margin-right:4px}
+.opts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;font-size:12px;color:#bdcbd7}select{background:#16222f;color:#fff;border:1px solid #ffffff30;border-radius:6px;padding:5px}
+#play{width:100%;border:0;border-radius:10px;background:#61e6bc;color:#062017;font-weight:900;padding:14px;font-size:15px;cursor:pointer}
+@media(max-width:700px){#hint{display:none}#mapbox{width:120px;height:120px}}
