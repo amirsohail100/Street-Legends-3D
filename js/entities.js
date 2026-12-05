@@ -72,7 +72,7 @@ for(let i=0;i<90;i++){
  const n=human(pick(shirts),pick([0x242e3c,0x3b3b3b,0x4a5a7a]),pick(skins));
  n.side=(Math.random()<.5?1:-1)*6.6;place(n,n.side);n.spd=rnd(1.1,1.7);G.peds.push(n);
 }
-const pl=G.player=human(0x1668d4,0x242e3c,0xc9946b);
+const pRig=human(0x1668d4,0x242e3c,0xc9946b),pl=G.player=pRig.g;
 const P=G.pl={vy:0,h:0,ph:0,y:0};
 function pose(h,m,ph,fast){const s=m?Math.sin(ph)*.6*(fast?1.2:1):0;h.legs[0].rotation.x=s;h.legs[1].rotation.x=-s;h.arms[0].rotation.x=-s;h.arms[1].rotation.x=s}
 
@@ -118,7 +118,7 @@ function walk(dt){
  const gy=G.groundY(pl.position.x,pl.position.z);
  if(k[' ']&&P.y<=gy+.01)P.vy=6.5;
  P.vy-=18*dt;P.y+=P.vy*dt;if(P.y<=gy){P.y=gy;P.vy=0}
- pl.position.y=P.y;pl.rotation.y=P.h;pose(pl,moving&&P.y<=gy+.05,P.ph,k.shift);
+ pl.position.y=P.y;pl.rotation.y=P.h;pose(pRig,moving&&P.y<=gy+.05,P.ph,k.shift);
 }
 let crashCd=0;
 function blocked(v,x,z,a){
