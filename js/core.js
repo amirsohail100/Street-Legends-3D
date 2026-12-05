@@ -38,6 +38,5 @@ u.mergeBoxes=(list,material,shadow=true)=>{
  const m=new THREE.Mesh(geo,material);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m;
 };
 u.waterMat=u.po(new THREE.MeshStandardMaterial({color:0x2585ad,roughness:.2,metalness:.1,transparent:true,opacity:.93}),4);
-u.plane(3600,3600,u.M(0x5f8a58,1),0,0,0);
 addEventListener('resize',()=>{G.camera.aspect=innerWidth/innerHeight;G.camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();
