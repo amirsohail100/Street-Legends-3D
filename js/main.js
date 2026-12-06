@@ -263,7 +263,7 @@ function updateHud(){
  const v=G.activeVehicle,p=G.player.position,spd=v?Math.round(Math.abs(v.speed)*3.6):0,Pl=G.pl;
  let o='EXPLORE<br><small>Gaadi dhundo aur F dabao</small>';
  if(mission){const d=Math.round(Math.hypot(mission.x-p.x,mission.z-p.z)),t=Math.max(0,Math.ceil(mission.time));o='DELIVERY • '+d+' m<br><small>Peele marker tak pahucho • '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+(mission.time<0?' (late)':'')+'</small>'}
- const vs=v?'ENGINE '+(v.engine?'ON':'OFF')+' • LIGHTS '+(v.lit?'ON':'OFF'):'';
+ const vs=v?'ENGINE '+(v.engine?'ON':'OFF')+' • LIGHTS '+['OFF','LOW','HIGH'][v.lit]:'';
  const w=G.WP[G.weapon],a=G.ammo[G.weapon];
  const wt=v?'':w.mag?w.n+'  '+a.cur+' / '+a.res+'  ('+Math.ceil(a.res/w.mag)+' mags)'+(Pl.rel>0?'  RELOADING...':''):w.n;
  $('#hp').style.width=G.hp+'%';$('#hptxt').textContent=Math.ceil(G.hp);
