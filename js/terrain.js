@@ -4,11 +4,11 @@ const W=G.WORLD,{gw,gh,cell,x0,z0}=W,{M}=G.u,scene=G.scene;
 const dec=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const hq=dec(W.hq),cls=dec(W.cls),Hf=new Float32Array(gw*gh);
 for(let i=0;i<Hf.length;i++)Hf[i]=hq[i]/2.2-20;
-G.terrainY=(x,z)=>{
+G.terrainY=(x,z)=>{ // exact height of the rendered triangles (a,c,b) and (b,c,d), so vehicles/players never sink or float
  const fx=(x-x0)/cell,fz=(z-z0)/cell;
  if(fx<0||fz<0||fx>=gw-1||fz>=gh-1)return -15;
  const i=Math.floor(fx),j=Math.floor(fz),tx=fx-i,tz=fz-j,a=Hf[j*gw+i],b=Hf[j*gw+i+1],c=Hf[(j+1)*gw+i],d=Hf[(j+1)*gw+i+1];
- return a*(1-tx)*(1-tz)+b*tx*(1-tz)+c*(1-tx)*tz+d*tx*tz;
+ return tx+tz<=1?a+(b-a)*tx+(c-a)*tz:d+(c-d)*(1-tx)+(b-d)*(1-tz);
 };
 G.biomeAt=(x,z)=>{
  if(Math.abs(x)<345&&Math.abs(z)<345)return 4;
