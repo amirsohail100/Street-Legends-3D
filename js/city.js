@@ -61,10 +61,10 @@ for(let bx=-8;bx<8;bx++)for(let bz=-8;bz<8;bz++){
 }
 // outposts: small clusters around each roundabout (flat pads from the terrain data)
 for(const o of G.outposts){
- const hw=G.WORLD.roads[o.k];
+ const hw=Object.values(G.WORLD.roads).flat();
  for(let i=0;i<9;i++){
   const ang=i*Math.PI*2/9+rnd(-.2,.2),r=rnd(52,70),x=o.x+Math.cos(ang)*r,z=o.z+Math.sin(ang)*r;
-  if(hw.some(q=>Math.hypot(q[0]-x,q[1]-z)<20))continue;
+  if(hw.some(q=>Math.hypot(q[0]-x,q[1]-z)<20)||G.terrainY(x,z)<.1)continue;
   const k=Math.random(),w=k<.5?rnd(6,8.5):rnd(8,11),d=k<.5?rnd(6,8.5):rnd(8,11),h=k<.5?rnd(4,6.5):rnd(6,11),c=pick(bright),b={x,z,w,d,h,y0:o.y};
   const key=Math.floor(x/40)+','+Math.floor(z/40);(G.cells[key]=G.cells[key]||[]).push(b);G.buildings.push(b);
   win.push({w,h,d,x,y:o.y+h/2,z,color:pick(palette)});
@@ -105,9 +105,9 @@ for(const e of G.E){
  const put=s=>{const p=G.ptAt(e,1,s,0);for(const sd of [-1,1])lamps.push([p.x+p.tz*sd*(e.half+.9),p.y,p.z-p.tx*sd*(e.half+.9)])};
  if(e.grid)put(e.len/2);else for(let s=e.trimA+8;s<e.len-e.trimB-6;s+=26)put(s);
 }
-const bulbMat=new THREE.MeshBasicMaterial({color:0x777777}),glowMat=new THREE.MeshBasicMaterial({color:0xffd890,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+const bulbMat=new THREE.MeshBasicMaterial({color:0x777777}),glowMat=new THREE.MeshBasicMaterial({map:G.u.glowTex,color:0xffd890,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
 inst(new THREE.CylinderGeometry(.08,.1,6).translate(0,3,0),M(0x4a5057),lamps,(d,l)=>d.position.set(l[0],l[1],l[2]),false);
 inst(new THREE.SphereGeometry(.3,8,6).translate(0,6.1,0),bulbMat,lamps,(d,l)=>d.position.set(l[0],l[1],l[2]),false);
-inst(new THREE.CircleGeometry(6.5,14).rotateX(-Math.PI/2),glowMat,lamps,(d,l)=>d.position.set(l[0],l[1]+.2,l[2]),false);
-G.setNight=k=>{winMat.emissiveIntensity=k*1.1;bulbMat.color.setHex(k>.5?0xffe9a8:0x777777);glowMat.opacity=k*.2};
+inst(new THREE.PlaneGeometry(15,15).rotateX(-Math.PI/2),glowMat,lamps,(d,l)=>d.position.set(l[0],l[1]+.2,l[2]),false);
+G.setNight=k=>{winMat.emissiveIntensity=k*1.1;bulbMat.color.setHex(k>.5?0xffe9a8:0x777777);glowMat.opacity=k*.55};
 })();
