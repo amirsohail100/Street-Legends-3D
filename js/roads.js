@@ -5,18 +5,21 @@ const N=G.N=[],E=G.E=[],nk={};
 const node=(x,z)=>{const k=Math.round(x)+','+Math.round(z);if(nk[k]!==undefined)return nk[k];N.push({x,z,e:[]});return nk[k]=N.length-1};
 function edge(a,b,lanes,mid,grid,town){
  const A=N[a],B=N[b],P=[{x:A.x,z:A.z},...(mid||[]),{x:B.x,z:B.z}];
+ let Q=P;
  if(grid)for(const p of P)p.y=0;
- else{ // terrain-following road; wherever the ground is under water the road becomes a raised bridge deck with ramps
-  const g0=P.map(p=>G.terrainY(p.x,p.z)),n=P.length;P.forEach((p,i)=>p.y=g0[i]+.2);
+ else{ // terrain-following road, sampled every <=4 u so it hugs the ground; ground under water => raised bridge deck with long ramps
+  Q=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/4));for(let k=1;k<=n;k++)Q.push({x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n})}
+  const g0=Q.map(p=>G.terrainY(p.x,p.z)),n=Q.length;Q.forEach((p,i)=>p.y=g0[i]+.05);
   for(let i=0;i<n;){
    if(g0[i]<-.5){
     let j=i;while(j+1<n&&g0[j+1]<-.5)j++;
-    const a2=Math.max(0,i-2),b2=Math.min(n-1,j+2),y0=g0[a2]+.2,y1=g0[b2]+.2;
-    for(let q=a2;q<=b2;q++){const t=(q-a2)/Math.max(1,b2-a2);P[q].y=Math.max(y0+(y1-y0)*t+2.6*Math.sin(Math.PI*t),g0[q]<-.5?1.6:P[q].y)}
+    const a2=Math.max(0,i-8),b2=Math.min(n-1,j+8),y0=g0[a2]+.05,y1=g0[b2]+.05;
+    for(let q=a2;q<=b2;q++){const t=(q-a2)/Math.max(1,b2-a2),w=Math.sin(Math.PI*t);Q[q].y=Math.max(y0+(y1-y0)*t+2.8*w*w,g0[q]<-.5?1.6:Q[q].y)}
     i=j+1;
    }else i++;
   }
  }
+ if(!grid){P.length=0;P.push(...Q)}
  const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));
  const e={a,b,pts:P,cum,len:cum[cum.length-1],lanes,half:lanes*3,grid:!!grid,town:!!(grid||town),trimA:0,trimB:0};
  e.cx=(A.x+B.x)/2;e.cz=(A.z+B.z)/2;e.r=e.len/2+10;
@@ -52,8 +55,8 @@ for(const k of ['N','E','S','W','F','T','I']){
 }
 // ---- utilities
 G.ptAt=(e,dir,s,off)=>{
- const len=e.len;s=s<0?0:s>len?len:s;const st=dir>0?s:len-s,c=e.cum,P=e.pts;let i=1;
- while(i<c.length-1&&c[i]<st)i++;
+ const len=e.len;s=s<0?0:s>len?len:s;const st=dir>0?s:len-s,c=e.cum,P=e.pts;let lo=1,hi=c.length-1;
+ while(lo<hi){const m=(lo+hi)>>1;if(c[m]<st)lo=m+1;else hi=m}const i=lo;
  const a=P[i-1],b=P[i],f=(st-c[i-1])/Math.max(.001,c[i]-c[i-1]);
  let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx=tx/l*dir;tz=tz/l*dir;
  return{x:a.x+(b.x-a.x)*f+tz*off,z:a.z+(b.z-a.z)*f-tx*off,y:a.y+(b.y-a.y)*f,tx,tz};
@@ -140,7 +143,7 @@ for(const e of E){
 }
 for(const l of [2,3])mesh(roadAcc[l],po(new THREE.MeshStandardMaterial({map:roadTex(l),roughness:.95,side:THREE.DoubleSide}),6));
 mesh(concAcc,new THREE.MeshStandardMaterial({color:0x9c9c96,roughness:.95,side:THREE.DoubleSide}));
-inst(new THREE.BoxGeometry(.18,.9,8.4),M(0xb5b5ae),rails,(d,r)=>{d.position.set(r[0],r[1],r[2]);d.rotation.y=r[3]});
+inst(new THREE.BoxGeometry(.18,.9,4.4),M(0xb5b5ae),rails,(d,r)=>{d.position.set(r[0],r[1],r[2]);d.rotation.y=r[3]});
 inst(new THREE.BoxGeometry(2.6,1,2.6).translate(0,.5,0),M(0x88888a),piers,(d,p)=>{d.position.set(p[0],p[1],p[2]);d.scale.y=Math.max(.1,p[4]);d.rotation.y=p[3]});
 const asphMat=n=>po(new THREE.MeshStandardMaterial({map:G.u.asphalt,roughness:.95}),n);
 N.forEach((n,i)=>{
