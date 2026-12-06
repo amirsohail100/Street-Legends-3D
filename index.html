@@ -7,7 +7,7 @@
  <div class="panel" id="obj"></div>
  <div class="panel" id="mapwrap"><canvas id="map" width="256" height="150"></canvas><div id="hpbar"><div id="hp"></div><span id="hptxt">100</span></div></div>
  <div class="panel" id="speedbox"><div id="speed">0</div><small>KM/H</small><div id="vname">ON FOOT</div><div id="vstat"></div></div>
- <div class="panel" id="hint">WASD chalo/drive • Shift sprint • Space jump/brake • F gaadi • V engine • L lights • Q weapon • Click attack • RMB aim • R reload • 1-6 weapons • M map • N time • T respawn • Esc</div>
+ <div class="panel" id="hint">WASD chalo/drive • Shift sprint • Space jump/brake • F gaadi • V engine • L lights (off/low/high) • Q weapon • Click attack • RMB aim • R reload • 1-6 weapons • M map • N time • T respawn • Esc</div>
 </div>
 <div id="cross">+</div><div id="scope"><i></i></div><div id="flash"></div><div id="wasted" class="off">WASTED</div>
 <div id="fullmap" class="off"><canvas id="fmap" width="736" height="705"></canvas><div class="fmh">Left-click: waypoint lagao • Right-click: hatao • M / Esc: band • <button id="clearWp">Waypoint hatao</button></div></div>
@@ -17,7 +17,7 @@
  <p id="menuText">Poora island: shehar, highways, jungle, pahaad, snowlands aur volcano. Gaadi chalao, 6 weapons use karo, missions karo — aur armed NPCs se bacho.</p>
  <div class="grid">
   <div><kbd>W A S D</kbd> chalna / drive</div><div><kbd>F</kbd> gaadi mein baithna / utarna</div>
-  <div><kbd>V</kbd> engine start/stop</div><div><kbd>L</kbd> headlights</div>
+  <div><kbd>V</kbd> engine start/stop</div><div><kbd>L</kbd> headlights: off / low / high</div>
   <div><kbd>1-6 / Q</kbd> fists, bat, pistol, rifle, AK-47, sniper</div><div><kbd>CLICK</kbd> attack • <kbd>RMB</kbd> aim/scope</div>
   <div><kbd>R</kbd> reload • <kbd>T</kbd> respawn</div><div>Ammo crates map par milte hain</div>
   <div><kbd>SHIFT</kbd> sprint / boost</div><div><kbd>SPACE</kbd> jump / handbrake</div>
@@ -35,6 +35,7 @@
 <script src="js/terrain.js"></script>
 <script src="js/roads.js"></script>
 <script src="js/city.js"></script>
+<script src="js/models.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/main.js"></script>
 </body></html>
