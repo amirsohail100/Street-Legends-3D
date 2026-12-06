@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Street Legends 3D</title><link rel="stylesheet" href="css/style.css"></head><body>
 <div id="game"></div>
 <div id="hud" hidden>
@@ -7,26 +7,66 @@
  <div class="panel" id="obj"></div>
  <div class="panel" id="mapwrap"><canvas id="map" width="256" height="150"></canvas><div id="hpbar"><div id="hp"></div><span id="hptxt">100</span></div></div>
  <div class="panel" id="speedbox"><div id="speed">0</div><small>KM/H</small><div id="vname">ON FOOT</div><div id="vstat"></div></div>
- <div class="panel" id="hint">WASD chalo/drive • Shift sprint • Space jump/brake • F gaadi • V engine • L lights (off/low/high) • Q weapon • Click attack • RMB aim • R reload • 1-6 weapons • M map • N time • T respawn • Esc</div>
+ <div class="panel" id="hint">WASD move/drive &bull; Shift sprint/boost &bull; Space jump/brake &bull; F enter/exit &bull; V engine &bull; L lights &bull; 1-6 weapons &bull; Click attack &bull; RMB aim &bull; R reload &bull; M map &bull; N time &bull; T respawn &bull; Esc menu</div>
 </div>
 <div id="cross">+</div><div id="scope"><i></i></div><div id="flash"></div><div id="wasted" class="off">WASTED</div>
-<div id="fullmap" class="off"><canvas id="fmap" width="736" height="705"></canvas><div class="fmh">Left-click: waypoint lagao • Right-click: hatao • M / Esc: band • <button id="clearWp">Waypoint hatao</button></div></div>
-<div id="toast"></div>
-<div id="menu" class="overlay"><div class="card">
- <h1>Street Legends <span>3D</span></h1>
- <p id="menuText">Poora island: shehar, highways, jungle, pahaad, snowlands aur volcano. Gaadi chalao, 6 weapons use karo, missions karo — aur armed NPCs se bacho.</p>
- <div class="grid">
-  <div><kbd>W A S D</kbd> chalna / drive</div><div><kbd>F</kbd> gaadi mein baithna / utarna</div>
-  <div><kbd>V</kbd> engine start/stop</div><div><kbd>L</kbd> headlights: off / low / high</div>
-  <div><kbd>1-6 / Q</kbd> fists, bat, pistol, rifle, AK-47, sniper</div><div><kbd>CLICK</kbd> attack • <kbd>RMB</kbd> aim/scope</div>
-  <div><kbd>R</kbd> reload • <kbd>T</kbd> respawn</div><div>Ammo crates map par milte hain</div>
-  <div><kbd>SHIFT</kbd> sprint / boost</div><div><kbd>SPACE</kbd> jump / handbrake</div>
-  <div><kbd>M</kbd> full map</div><div><kbd>C</kbd> first-person (paidal)</div>
- </div>
- <div class="opts">Graphics <select id="optQ"><option value="high">High</option><option value="low">Low</option></select>
-  Time <select id="optT"><option value="0">Auto cycle</option><option value="1">Day</option><option value="2">Night</option></select>
-  <label><input type="checkbox" id="optS" checked> Sound</label></div>
- <button id="play">PLAY</button>
+<div id="fullmap" class="off"><canvas id="fmap" width="736" height="705"></canvas><div class="fmh">Left-click: set waypoint &bull; Right-click: remove &bull; M / Esc: close &bull; <button id="clearWp">Remove waypoint</button></div></div>
+<div id="toast"></div><div id="fpsBox"></div>
+<div id="menu" class="overlay"><div class="shell">
+ <aside class="side">
+  <div class="logo">STREET<span>LEGENDS</span></div><div class="tag">OPEN WORLD &bull; 3D</div>
+  <nav>
+   <button class="btn primary" id="play">PLAY</button>
+   <button class="btn" id="btnSettings">SETTINGS</button>
+   <button class="btn" id="btnHelp">HELP</button>
+  </nav>
+  <div class="foot">Move, drive, shoot, explore.<br>Press Esc any time to pause.</div>
+ </aside>
+ <main class="main">
+  <section class="pane" id="paneHome">
+   <h2 id="homeTitle">Welcome to the island</h2>
+   <p class="lead">A large open world: a big city with highways and bridges, jungle, mountains, snowlands and a volcano. Drive 19 vehicle types, use 6 weapons, run deliveries and survive.</p>
+   <div class="chips"><span>19 vehicles</span><span>6 weapons</span><span>Day / night</span><span>Waypoint routes</span><span>Ammo crates</span></div>
+   <p class="hint">Press <b>PLAY</b> to start &bull; <b>HELP</b> shows the controls &bull; <b>SETTINGS</b> has graphics, audio and gameplay options.</p>
+  </section>
+  <section class="pane off" id="paneHelp">
+   <h2>Controls</h2>
+   <div class="cols">
+    <div class="grp"><h3>On foot</h3>
+     <div><kbd>W A S D</kbd> Move</div><div><kbd>Shift</kbd> Sprint</div><div><kbd>Space</kbd> Jump</div><div><kbd>Mouse</kbd> Look around</div>
+     <div><kbd>C</kbd> First-person view</div><div><kbd>F</kbd> Enter / exit vehicle</div></div>
+    <div class="grp"><h3>Driving</h3>
+     <div><kbd>W / S</kbd> Accelerate / brake &amp; reverse</div><div><kbd>A / D</kbd> Steer</div><div><kbd>Shift</kbd> Boost</div><div><kbd>Space</kbd> Handbrake</div>
+     <div><kbd>V</kbd> Engine on / off</div><div><kbd>L</kbd> Headlights: off / low / high</div></div>
+    <div class="grp"><h3>Weapons</h3>
+     <div><kbd>1-6</kbd> Fists, bat, pistol, rifle, AK-47, sniper</div><div><kbd>Q</kbd> / <kbd>Wheel</kbd> Next weapon</div><div><kbd>Click</kbd> Attack / fire (hold for AK-47)</div>
+     <div><kbd>Right-click</kbd> Aim (scope with sniper)</div><div><kbd>R</kbd> Reload</div></div>
+    <div class="grp"><h3>Map &amp; more</h3>
+     <div><kbd>M</kbd> Full map &mdash; click to set a waypoint</div><div><kbd>Right-click</kbd> (on map) remove waypoint</div><div><kbd>N</kbd> Change time of day</div>
+     <div><kbd>T</kbd> Respawn</div><div><kbd>Esc</kbd> Pause menu</div></div>
+   </div>
+   <p class="hint">Tips: pick up ammo crates and cash dropped by pedestrians. Taking a moving vehicle throws its driver out. Cars and bikes can knock people down &mdash; and you too.</p>
+  </section>
+  <section class="pane off" id="paneSettings">
+   <h2>Settings</h2>
+   <div class="set">
+    <h3>Graphics</h3>
+    <label>Quality <select id="sQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    <label>Shadows <input type="checkbox" id="sShadows"></label>
+    <label>View distance <select id="sView"><option value="short">Short</option><option value="medium">Medium</option><option value="far">Far</option></select></label>
+    <label>Field of view <span><input type="range" id="sFov" min="55" max="90" step="1"><b id="vFov"></b></span></label>
+    <label>Show FPS <input type="checkbox" id="sFps"></label>
+    <h3>Audio</h3>
+    <label>Sound <input type="checkbox" id="sSound"></label>
+    <label>Master volume <span><input type="range" id="sVol" min="0" max="1" step=".05"><b id="vVol"></b></span></label>
+    <h3>Gameplay</h3>
+    <label>Mouse sensitivity <span><input type="range" id="sSens" min=".3" max="2" step=".1"><b id="vSens"></b></span></label>
+    <label>Time of day <select id="sTime"><option value="0">Auto cycle</option><option value="1">Day</option><option value="2">Night</option></select></label>
+    <label>Pedestrian density <select id="sPeds"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
+   </div>
+   <button class="btn small" id="sReset">Reset to defaults</button>
+  </section>
+ </main>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" onerror="document.write('<script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/three.js/r149/three.min.js&quot;><\/script>')"></script>
 <script src="js/config.js"></script>
