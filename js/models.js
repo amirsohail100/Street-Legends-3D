@@ -36,7 +36,8 @@ function wheels(P,r,w,zs,W){
 function std(P,o){
  const L=o.L,W=o.W,f=L/2,by=o.by||.42;
  P.paint.push(prof(o.body,W,o.bev===undefined?.07:o.bev));
- if(o.glass)P.glass.push(prof(o.glass,W-.01,.012));
+ if(o.glass)P.glass.push(prof(o.glass.map(p=>[p[0],p[1]-.012]),W+.03,.01));
+ if(o.canopy)P.glass.push(prof(o.canopy,W*(o.cw||.8),.05));
  if(o.fw)P.glass.push(panel(o.fw[0],o.fw[1],o.fw[2],o.fw[3],W*.86,1));
  if(o.rw)P.glass.push(panel(o.rw[0],o.rw[1],o.rw[2],o.rw[3],W*.84,-1));
  P.trim.push(box(W*1.0,.2,.24,0,by,f-.06),box(W*1.0,.2,.24,0,by,-f+.06),box(W+.012,.06,L*.62,0,.34,0)); // bumpers + side skirt
@@ -61,23 +62,23 @@ add('wagon','normal',{L:4.8,W:1.85,body:[[-2.4,.3],[-2.4,.95],[-2.3,1.3],[-1.95,
 add('taxi','normal',{L:4.6,W:1.85,max:26,body:S.sedan.body,glass:S.sedan.glass,fw:S.sedan.fw,rw:S.sedan.rw,wf:1.45,wr:1.4,extra:(P,o)=>{P.accent.push(box(.7,.2,.3,0,1.53,-.15));P.chrome.push(box(1.86,.07,2.4,0,.7,-.1))}});
 // --- private-use vehicles
 add('suv','private',{L:4.7,W:2.0,r:.42,ww:.3,max:25,cr:[7,10],by:.5,body:[[-2.35,.38],[-2.35,1.15],[-2.2,1.55],[-1.9,1.78],[.35,1.78],[1.0,1.22],[2.15,1.0],[2.35,.85],[2.35,.38]],glass:[[-2.05,1.2],[-1.86,1.72],[.32,1.72],[.92,1.24]],fw:[1.0,1.22,.35,1.76],rw:[-2.2,1.5,-1.92,1.75],wf:1.55,wr:1.5,ly:.85,ty:1.0,gy:.72,extra:(P,o)=>{P.chrome.push(box(.05,.05,2.3,-.9,1.84,-.7),box(.05,.05,2.3,.9,1.84,-.7));P.trim.push(box(2.0,.12,.3,0,.5,-2.3))}});
-add('minivan','private',{L:4.9,W:1.95,body:[[-2.45,.35],[-2.45,1.2],[-2.2,1.7],[-1.0,1.8],[.6,1.72],[1.3,1.15],[2.3,.95],[2.45,.8],[2.45,.35]],glass:[[-2.1,1.25],[-1.9,1.72],[.55,1.7],[1.2,1.2]],fw:[1.25,1.17,.6,1.72],rw:[-2.2,1.7,-2.1,1.25],wf:1.55,wr:1.5,ly:.85,ty:.95});
+add('minivan','private',{L:4.9,W:1.95,r:.37,ww:.25,body:[[-2.45,.35],[-2.45,1.2],[-2.2,1.7],[-1.0,1.8],[.6,1.72],[1.3,1.15],[2.3,.95],[2.45,.8],[2.45,.35]],glass:[[-2.1,1.25],[-1.9,1.72],[.55,1.7],[1.2,1.2]],fw:[1.25,1.17,.6,1.72],rw:[-2.2,1.7,-2.1,1.25],wf:1.55,wr:1.5,ly:.85,ty:.95});
 add('pickup','private',{L:5.2,W:2.0,r:.4,ww:.28,max:25,cr:[7,10],by:.5,body:[[-.5,.4],[-.5,1.0],[-.3,1.62],[.7,1.62],[1.15,1.05],[2.5,.95],[2.6,.8],[2.6,.4]],glass:[[-.4,1.05],[-.25,1.58],[.68,1.58],[1.08,1.07]],fw:[1.12,1.07,.7,1.6],rw:[-.46,1.02,-.28,1.58],wf:1.7,wr:1.6,ly:.82,ty:.9,gy:.7,
   extra:(P,o)=>{P.paint.push(box(2.0,.14,2.1,0,.62,-1.6),box(.07,.5,2.1,-.97,.9,-1.6),box(.07,.5,2.1,.97,.9,-1.6),box(2.0,.5,.07,0,.9,-2.6),box(2.0,.5,.07,0,.9,-.55));P.trim.push(box(1.8,.04,1.95,0,.7,-1.6))}});
 // --- travel vehicles
-add('van','travel',{L:5.3,W:2.0,max:22,cr:[6,9],body:[[-2.65,.4],[-2.65,2.0],[-2.5,2.2],[1.3,2.2],[1.95,1.45],[2.65,1.25],[2.65,.4]],glass:[[.4,1.5],[.5,2.1],[1.3,2.1],[1.85,1.5]],fw:[1.9,1.47,1.3,2.17],wf:1.6,wr:1.6,ly:.85,ty:1.0,by:.5,extra:(P,o)=>{P.trim.push(box(.02,1.3,.04,-1.002,1.2,.0),box(.02,1.3,.04,1.002,1.2,.0),box(.04,.05,2.2,0,2.22,-.8))}});
-add('minibus','travel',{L:6.8,W:2.15,max:20,cr:[6,9],body:[[-3.4,.4],[-3.4,2.45],[-3.25,2.62],[2.6,2.62],[3.2,1.8],[3.4,1.4],[3.4,.4]],glass:[[-3.0,1.5],[-3.0,2.35],[2.55,2.35],[3.0,1.55]],fw:[3.1,1.55,2.62,2.4],wf:2.1,wr:2.1,ly:.9,ty:1.05,by:.5,extra:(P,o)=>{P.accent.push(box(2.17,.16,6.4,0,1.2,-.1))}});
+add('van','travel',{L:5.3,W:2.0,r:.4,ww:.26,max:22,cr:[6,9],body:[[-2.65,.4],[-2.65,2.0],[-2.5,2.2],[1.3,2.2],[1.95,1.45],[2.65,1.25],[2.65,.4]],glass:[[.4,1.5],[.5,2.1],[1.3,2.1],[1.85,1.5]],fw:[1.9,1.47,1.3,2.17],wf:1.6,wr:1.6,ly:.85,ty:1.0,by:.5,extra:(P,o)=>{P.trim.push(box(.02,1.3,.04,-1.002,1.2,.0),box(.02,1.3,.04,1.002,1.2,.0),box(.04,.05,2.2,0,2.22,-.8))}});
+add('minibus','travel',{L:6.8,W:2.15,r:.42,ww:.28,max:20,cr:[6,9],body:[[-3.4,.4],[-3.4,2.45],[-3.25,2.62],[2.6,2.62],[3.2,1.8],[3.4,1.4],[3.4,.4]],glass:[[-3.0,1.5],[-3.0,2.35],[2.55,2.35],[3.0,1.55]],fw:[3.1,1.55,2.62,2.4],wf:2.1,wr:2.1,ly:.9,ty:1.05,by:.5,extra:(P,o)=>{P.accent.push(box(2.17,.16,6.4,0,1.2,-.1))}});
 add('bus','travel',{L:11,W:2.6,r:.5,ww:.32,max:18,cr:[5,7],by:.62,body:[[-5.5,.5],[-5.5,3.2],[-5.3,3.35],[5.1,3.35],[5.5,3.1],[5.5,.5]],glass:[[-5.0,1.5],[-5.0,3.0],[5.0,3.0],[5.2,1.5]],fw:[5.45,1.5,5.4,3.05],wf:3.5,wr:3.4,ly:.95,ty:1.2,gy:.9,
   extra:(P,o)=>{P.trim.push(box(.04,2.1,1.3,1.302,1.55,3.8),box(.04,2.1,1.3,1.302,1.55,-.6));P.accent.push(box(2.62,.2,10.8,0,.95,0));P.chrome.push(box(1.6,.4,.05,0,3.0,5.52))}});
 add('coach','travel',{L:12,W:2.55,r:.5,ww:.32,max:22,cr:[6,8],by:.7,body:[[-6,.7],[-6,3.5],[-5.7,3.8],[5.2,3.8],[6,3.0],[6,.7]],glass:[[-5.4,1.8],[-5.4,3.45],[5.2,3.45],[5.7,1.9]],fw:[5.95,1.85,5.2,3.6],wf:3.8,wr:3.8,ly:1.0,ty:1.3,gy:1.0,extra:(P,o)=>{P.accent.push(box(2.57,.22,11.8,0,1.0,0));P.trim.push(box(.04,2.2,1.1,1.28,1.8,4.2))}});
 add('truck','travel',{L:8,W:2.5,r:.52,ww:.34,max:20,cr:[5,8],by:.7,body:[[1.0,.6],[1.0,2.9],[1.3,3.1],[2.8,3.1],[3.5,2.2],[3.95,2.0],[3.95,.6]],glass:[[2.2,1.9],[2.35,2.95],[3.3,2.95],[3.8,2.0]],fw:[3.8,2.0,3.3,2.98],wf:2.9,wr:2.6,ly:.95,ty:1.2,gy:1.0,
   extra:(P,o)=>{P.paint.push(box(2.5,2.7,5.6,0,2.05,-1.7));P.trim.push(box(1.2,.35,7.4,0,.75,.1));P.chrome.push(box(.1,.9,.1,-1.1,2.1,3.6),box(.1,.9,.1,1.1,2.1,3.6))}});
-add('camper','travel',{L:6.8,W:2.3,max:20,cr:[5,8],by:.55,body:[[-3.4,.45],[-3.4,2.9],[-3.1,3.1],[1.5,3.1],[2.2,2.4],[3.4,1.5],[3.4,.45]],glass:[[2.3,1.6],[2.4,2.3],[3.3,1.9]],fw:[3.35,1.55,2.4,2.4],wf:2.2,wr:2.2,ly:.85,ty:1.1,extra:(P,o)=>{P.glass.push(box(.03,.7,1.4,1.16,2.1,-.6),box(.03,.7,1.4,-1.16,2.1,-.6));P.accent.push(box(2.32,.18,5.8,0,1.5,-.6))}});
+add('camper','travel',{L:6.8,W:2.3,r:.42,ww:.28,max:20,cr:[5,8],by:.55,body:[[-3.4,.45],[-3.4,2.9],[-3.1,3.1],[1.5,3.1],[2.2,2.4],[3.4,1.5],[3.4,.45]],glass:[[2.3,1.6],[2.4,2.3],[3.3,1.9]],fw:[3.35,1.55,2.4,2.4],wf:2.2,wr:2.2,ly:.85,ty:1.1,extra:(P,o)=>{P.glass.push(box(.03,.7,1.4,1.16,2.1,-.6),box(.03,.7,1.4,-1.16,2.1,-.6));P.accent.push(box(2.32,.18,5.8,0,1.5,-.6))}});
 // --- super cars
-add('super1','super',{L:4.5,W:2.0,max:42,cr:[11,16],bev:.09,r:.36,ww:.3,by:.34,body:[[-2.25,.28],[-2.25,.66],[-1.7,.96],[-.9,1.1],[-.3,1.13],[.5,1.0],[1.5,.7],[2.25,.5],[2.25,.28]],glass:[[-.3,.8],[-.1,1.1],[.45,1.04],[1.0,.78]],fw:[1.0,.8,-.05,1.12],wf:1.45,wr:1.4,ly:.55,ty:.78,lw:.5,gy:.45,
-  extra:(P,o)=>{P.paint.push(box(1.8,.06,.5,0,1.22,-2.15));P.trim.push(box(.06,.3,.2,-.7,1.05,-2.1),box(.06,.3,.2,.7,1.05,-2.1),box(1.9,.08,.55,0,.3,2.2),box(.5,.08,1.0,-.78,.55,.4),box(.5,.08,1.0,.78,.55,.4))}});
-add('super2','super',{L:4.7,W:2.05,max:46,cr:[12,17],bev:.1,r:.36,ww:.32,by:.3,body:[[-2.35,.25],[-2.35,.7],[-1.9,.96],[-1.0,1.06],[-.2,1.12],[.35,1.03],[1.4,.62],[2.35,.4],[2.35,.25]],glass:[[-.7,.85],[-.5,1.1],[.2,1.08],[.7,.8]],fw:[.95,.77,.1,1.1],rw:[-.9,.95,-.6,1.08],wf:1.5,wr:1.45,ly:.5,ty:.8,lw:.55,gy:.4,
-  extra:(P,o)=>{P.trim.push(box(1.7,.12,.7,0,.34,-2.3),box(2.0,.06,.5,0,.28,2.3));P.accent.push(box(1.5,.05,.4,0,1.28,-2.2),box(.05,.35,.35,-.65,1.1,-2.2),box(.05,.35,.35,.65,1.1,-2.2))}});
+add('super1','super',{L:4.5,W:2.0,max:42,cr:[11,16],bev:.09,r:.36,ww:.3,by:.34,body:[[-2.25,.28],[-2.25,.7],[-1.6,.92],[-.9,.97],[.2,.97],[1.2,.74],[2.25,.52],[2.25,.28]],canopy:[[-1.05,.95],[-.6,1.3],[.1,1.32],[.8,.9]],fw:[.8,.9,.1,1.31],rw:[-1.05,.95,-.6,1.3],wf:1.45,wr:1.4,ly:.6,ty:.6,lw:.5,gy:.45,
+  extra:(P,o)=>{P.paint.push(box(1.8,.06,.5,0,1.25,-2.15));P.trim.push(box(.06,.55,.2,-.7,.97,-2.1),box(.06,.55,.2,.7,.97,-2.1),box(1.9,.08,.55,0,.3,2.2),box(.5,.1,1.0,-.78,.6,.4),box(.5,.1,1.0,.78,.6,.4))}});
+add('super2','super',{L:4.7,W:2.05,max:46,cr:[12,17],bev:.1,r:.36,ww:.32,by:.3,body:[[-2.35,.25],[-2.35,.68],[-1.8,.88],[-1.0,.95],[.3,.93],[1.4,.62],[2.35,.4],[2.35,.25]],canopy:[[-.95,.92],[-.5,1.24],[.15,1.26],[.75,.88]],fw:[.75,.88,.15,1.25],rw:[-.95,.92,-.5,1.22],wf:1.5,wr:1.45,ly:.5,ty:.62,lw:.55,gy:.4,
+  extra:(P,o)=>{P.trim.push(box(1.7,.12,.7,0,.34,-2.3),box(2.0,.06,.5,0,.28,2.3));P.accent.push(box(1.5,.05,.4,0,1.3,-2.2),box(.05,.6,.35,-.65,1.0,-2.2),box(.05,.6,.35,.65,1.0,-2.2))}});
 add('muscle','super',{L:4.9,W:1.95,max:38,cr:[10,14],bev:.07,r:.38,ww:.3,by:.38,body:[[-2.45,.3],[-2.45,.92],[-2.2,1.0],[-1.5,1.02],[-.9,1.38],[.3,1.38],[.9,1.0],[2.35,.95],[2.45,.7],[2.45,.3]],glass:[[-1.3,1.05],[-.88,1.35],[.28,1.35],[.82,1.03]],fw:[.9,1.02,.3,1.38],rw:[-1.45,1.02,-.9,1.36],wf:1.55,wr:1.5,ly:.78,ty:.9,
   extra:(P,o)=>{P.trim.push(box(.7,.1,.9,0,1.0,1.3));P.chrome.push(box(.32,.012,4.4,0,1.42,-.1),box(.32,.012,2.2,0,1.0,1.3))}});
 // ---------- two-wheelers
@@ -116,7 +117,7 @@ add('cruiser','bike',{L:2.5,W:.85,bike:1,max:32,cr:[8,12],type:'cruiser',r:.34,f
 const mk=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.1},o||{}));
 const VM=G.vm={
  glass:mk(0x24384a,{roughness:.08,metalness:.4,transparent:true,opacity:.86}),trim:mk(0x15181b,{roughness:.8}),chrome:mk(0xc7ced4,{roughness:.22,metalness:.7}),
- tire:mk(0x111314,{roughness:.95}),rim:mk(0xaab2b9,{roughness:.3,metalness:.7}),accent:mk(0xf5f5f0,{roughness:.5}),
+ tire:mk(0x1d2024,{roughness:.95}),rim:mk(0xaab2b9,{roughness:.3,metalness:.7}),accent:mk(0xf5f5f0,{roughness:.5}),
  lampOff:mk(0xd8d2b0,{roughness:.2,metalness:.2}),lampOn:new T.MeshBasicMaterial({color:0xfff6cf}),lampHigh:new T.MeshBasicMaterial({color:0xffffff}),
  tailOff:mk(0x5a0f0f,{roughness:.3}),tailOn:new T.MeshBasicMaterial({color:0xa01818}),tailBrake:new T.MeshBasicMaterial({color:0xff2a2a}),
  driver:new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
@@ -137,21 +138,13 @@ G.buildVehicle=(type,color)=>{
  const lamps=C.lampF?add(C.lampF,VM.lampOff,false):null,tails=C.tail?add(C.tail,VM.tailOff,false):null;
  // driver (cars/vans/buses) or rider (bikes): a visible head+torso that disappears when the player takes over
  let driver=null;
- if(o.bike){
-  driver=new T.Group();const sh=shirts[Math.floor(Math.random()*shirts.length)],sy=o.seat[0],sz=o.seat[1],l=o.lean;
-  const parts=[
-   box(.4,.55,.24).rotateX(.25*l+.15).translate(0,sy+.55,sz+.05),sph(.17,0,sy+1.0,sz+.18+l*.1,1,1.05,1.1),
-   box(.13,.55,.22).rotateX(-1.1).translate(-.17,sy+.12,sz+.35),box(.13,.55,.22).rotateX(-1.1).translate(.17,sy+.12,sz+.35),
-   box(.1,.5,.14).rotateX(-.9).translate(-.2,sy+.62,sz+.45),box(.1,.5,.14).rotateX(-.9).translate(.2,sy+.62,sz+.45)];
-  const col=[sh,[0x20262d,0xb9333a,0x1f4e8a][Math.floor(Math.random()*3)],0x2a3340,0x2a3340,sh,sh];
-  driver=new T.Mesh(merge(parts,col),VM.driver);g.add(driver);
- }else{
+ if(!o.bike){
   const dz=o.fw?o.fw[0]-.6:0,dy=(o.fw?o.fw[3]:1.2)-.45;
   driver=new T.Mesh(driverGeo(shirts[Math.floor(Math.random()*shirts.length)]),VM.driver);driver.position.set(-o.W*.25,dy,Math.min(dz,o.L*.5-1));g.add(driver);
  }
- return{g,len:o.L,w:o.W,lamps,tails,driver,max:o.max,cr:o.cr,cat:o.cat,bike:!!o.bike,ly:o.ly||.7};
+ return{g,len:o.L,w:o.W,lamps,tails,driver,max:o.max,cr:o.cr,cat:o.cat,bike:!!o.bike,ly:o.ly||.7,seat:o.seat,lean:o.lean||0};
 };
-G.VEHICLE_TYPES=S;
+G.VEHICLE_TYPES=S;G.mk={merge,box,sph};
 G.CATS={normal:['hatch','sedan','wagon','taxi'],private:['suv','minivan','pickup'],travel:['van','minibus','bus','coach','truck','camper'],super:['super1','super2','muscle'],bike:['sportbike','scooter','cruiser']};
 
 // ---------- detailed weapons (built forward-aligned: +z barrel, +y up; merged per material)
