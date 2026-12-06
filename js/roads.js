@@ -154,16 +154,16 @@ N.forEach((n,i)=>{
 });
 plane(676,676,asphMat(3),0,.01,0); // asphalt bed under the city so rounded block corners show road
 // ---- collision / ground queries
-G.deckAt=(x,z)=>{
+G.deckAt=(x,z,ref)=>{ // ref = current height of the asker: only decks near that height count
  let y=null,bd=1e9;
  for(const d of deckSegs){
   const dx=d.bx-d.ax,dz=d.bz-d.az,l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-d.ax)*dx+(z-d.az)*dz)/l2)),q=(d.ax+dx*t-x)**2+(d.az+dz*t-z)**2;
-  if(q<d.c*d.c&&q<bd){bd=q;y=d.ay+(d.by-d.ay)*t}
+  if(q<d.c*d.c&&q<bd){const yy=d.ay+(d.by-d.ay)*t;if(ref!==undefined&&Math.abs(yy-ref)>1.8)continue;bd=q;y=yy}
  }
  return y;
 };
-G.groundY=(x,z)=>{
- const d=G.deckAt(x,z);if(d!==null)return d;
+G.groundY=(x,z,ref)=>{
+ const d=G.deckAt(x,z,ref===undefined?G.terrainY(x,z):ref);if(d!==null)return d;
  if(Math.abs(x)<326&&Math.abs(z)<326){
   const u=((x%40)+40)%40,v=((z%40)+40)%40;
   return(u>6&&u<34&&v>6&&v<34)?.15:0;
@@ -178,8 +178,8 @@ G.bAt=(x,z,r)=>{
  }
  return null;
 };
-G.hit=(x,z,r,noWater)=>{
- if(!noWater&&G.terrainY(x,z)<-1.6&&G.deckAt(x,z)===null)return true;
+G.hit=(x,z,r,noWater,ref)=>{
+ if(!noWater&&G.terrainY(x,z)<-1.6&&G.deckAt(x,z,ref)===null)return true;
  return !!G.bAt(x,z,r);
 };
 G.bridgeCount=deckSegs.length;
