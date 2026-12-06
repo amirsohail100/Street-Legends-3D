@@ -19,6 +19,7 @@ G.BIOME_NAMES=['Open Ocean','Coast','Snowlands','Pine Forest','Grasslands','Moun
 // ---- mesh
 const pal=[[.17,.33,.45],[.2,.45,.55],[.95,.96,.98],[.17,.40,.22],[.40,.66,.28],[.55,.41,.27],[.23,.12,.16],[.86,.79,.54]];
 const col=new Float32Array(gw*gh*3);
+const nearWater=(i,j)=>{for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const ii=i+di,jj=j+dj;if(ii>=0&&jj>=0&&ii<gw&&jj<gh&&cls[jj*gw+ii]<=1)return true}return false};
 for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){
  let r=0,g=0,b=0,n=0;
  for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=Math.min(gw-1,Math.max(0,i+di)),jj=Math.min(gh-1,Math.max(0,j+dj)),c=pal[cls[jj*gw+ii]];r+=c[0];g+=c[1];b+=c[2];n++}
@@ -27,7 +28,7 @@ for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){
  if(h<-1.6){ // underwater: sandy shallows fading to deep blue
   const t=Math.min(1,Math.max(0,(-h-2)/9));r=.8*(1-t)+.08*t;g=.74*(1-t)+.24*t;b=.5*(1-t)+.36*t;
  }else{
-  if(c0!==2&&c0!==6){const t=Math.min(1,Math.max(0,(2.2-h)/1.6));r=r*(1-t)+.86*t;g=g*(1-t)+.79*t;b=b*(1-t)+.54*t} // beaches
+  if(c0!==2&&c0!==6&&nearWater(i,j)){const t=Math.min(1,Math.max(0,(2.2-h)/1.6));r=r*(1-t)+.86*t;g=g*(1-t)+.79*t;b=b*(1-t)+.54*t} // beaches
   if(c0===5&&h>55){const t=Math.min(1,(h-55)/18);r=r*(1-t)+.92*t;g=g*(1-t)+.94*t;b=b*(1-t)+.96*t}   // snow caps
   if(c0===6){const v=(Math.sin(i*3.1)*Math.cos(j*2.7)+1)*.5;r=.28+v*.55;g=.1+v*.12;b=.14} // lava veins
  }
