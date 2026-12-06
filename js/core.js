@@ -37,6 +37,8 @@ u.mergeBoxes=(list,material,shadow=true)=>{
  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);
  const m=new THREE.Mesh(geo,material);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m;
 };
+u.asphalt=u.ctex(4,4,x=>{x.fillStyle='#3a4148';x.fillRect(0,0,4,4)}); // same colour pipeline as the road texture, so junctions match the lanes
+u.glowTex=u.ctex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
 u.waterMat=u.po(new THREE.MeshStandardMaterial({color:0x2585ad,roughness:.2,metalness:.1,transparent:true,opacity:.93}),4);
 addEventListener('resize',()=>{G.camera.aspect=innerWidth/innerHeight;G.camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();
