@@ -8,26 +8,55 @@ G.addMoney=n=>{G.money+=n;try{localStorage.setItem('sl3d_money',G.money)}catch(e
 const toastEl=$('#toast');let tt;
 G.toast=t=>{toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)};
 
+// ---------- settings (saved in localStorage)
+const DEF={quality:'high',shadows:true,view:'far',fov:65,sens:1,vol:.8,sound:true,time:0,peds:'normal',fps:false};
+const S=G.S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('sl3d_settings')||'{}'))}catch(e){}
+const saveS=()=>{try{localStorage.setItem('sl3d_settings',JSON.stringify(S))}catch(e){}};
+function applySettings(){
+ renderer.setPixelRatio(S.quality==='low'?1:Math.min(devicePixelRatio,S.quality==='medium'?1.5:2));renderer.setSize(innerWidth,innerHeight);
+ sun.castShadow=!!S.shadows&&S.quality!=='low';
+ const ms={low:512,medium:1024,high:2048}[S.quality];
+ if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ const V={short:[90,450,300,150],medium:[130,900,420,200],far:[150,1500,560,260]}[S.view];
+ scene.fog.near=V[0];scene.fog.far=V[1];G.cullCar=V[2];G.cullPed=V[3];
+ timeMode=+S.time;audio.on=!!S.sound;G.pedScale={low:.4,normal:.7,high:1}[S.peds];fov=S.fov;
+ $('#fpsBox').style.display=S.fps?'block':'none';
+}
 // ---------- menu / pause
 const menu=$('#menu'),canvas=renderer.domElement;
 const lock=()=>{if(innerWidth>700)try{canvas.requestPointerLock()}catch(e){}};
+function showPane(n){
+ for(const k of ['home','help','settings'])$('#pane'+k[0].toUpperCase()+k.slice(1)).classList.toggle('off',k!==n);
+ $('#btnSettings').classList.toggle('act',n==='settings');$('#btnHelp').classList.toggle('act',n==='help');
+}
+$('#btnSettings').onclick=()=>showPane($('#paneSettings').classList.contains('off')?'settings':'home');
+$('#btnHelp').onclick=()=>showPane($('#paneHelp').classList.contains('off')?'help':'home');
 $('#play').onclick=()=>{
  menu.classList.add('off');$('#hud').hidden=false;G.paused=false;lock();initAudio();
- if(!G.started){G.started=true;newMission();G.toast('Island taiyaar! F: gaadi • V: engine • 1-6: weapons • R: reload')}
+ if(!G.started){G.started=true;newMission();G.toast('Welcome! F: enter vehicle • V: engine • 1-6: weapons • R: reload')}
 };
-function pause(){if(!G.started||G.paused)return;G.paused=true;G.mouseDown=false;G.aiming=false;$('#play').textContent='RESUME';$('#menuText').textContent='Game paused. Resume dabao.';menu.classList.remove('off')}
+function pause(){if(!G.started||G.paused)return;G.paused=true;G.mouseDown=false;G.aiming=false;$('#play').textContent='RESUME';$('#homeTitle').textContent='Game paused';showPane('home');menu.classList.remove('off')}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(!locked&&G.started&&!G.mapOpen)pause()});
 const fmEl=$('#fullmap');
 function openMap(){G.mapOpen=true;G.paused=true;G.mouseDown=false;G.aiming=false;fmEl.classList.remove('off');if(document.pointerLockElement)document.exitPointerLock()}
 function closeMap(){G.mapOpen=false;fmEl.classList.add('off');G.paused=false;lock()}
-$('#optQ').onchange=e=>{const hq=e.target.value==='high';sun.castShadow=hq;renderer.setPixelRatio(hq?Math.min(devicePixelRatio,2):1)};
-$('#optT').onchange=e=>{timeMode=+e.target.value};
-$('#optS').onchange=e=>{audio.on=e.target.checked};
+function initMenu(){
+ const label=()=>{$('#vFov').textContent=S.fov+'\u00b0';$('#vSens').textContent=Number(S.sens).toFixed(1)+'x';$('#vVol').textContent=Math.round(S.vol*100)+'%'};
+ const bind=(id,key,conv,ev)=>{
+  const el=$(id);if(el.type==='checkbox')el.checked=!!S[key];else el.value=S[key];
+  el.addEventListener(ev||'change',()=>{S[key]=el.type==='checkbox'?el.checked:(conv?conv(el.value):el.value);saveS();applySettings();label()});
+ };
+ bind('#sQuality','quality');bind('#sShadows','shadows');bind('#sView','view');bind('#sFov','fov',Number,'input');bind('#sSens','sens',Number,'input');
+ bind('#sVol','vol',Number,'input');bind('#sSound','sound');bind('#sTime','time');bind('#sPeds','peds');bind('#sFps','fps');
+ $('#sReset').onclick=()=>{Object.assign(S,DEF);saveS();for(const [id,key] of [['#sQuality','quality'],['#sShadows','shadows'],['#sView','view'],['#sFov','fov'],['#sSens','sens'],['#sVol','vol'],['#sSound','sound'],['#sTime','time'],['#sPeds','peds'],['#sFps','fps']]){const el=$(id);if(el.type==='checkbox')el.checked=!!S[key];else el.value=S[key]}applySettings();label()};
+ label();applySettings();
+}
 
 // ---------- input
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();keys[k]=true;
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+ if(k==='escape'&&G.started&&G.paused&&!G.mapOpen&&!menu.classList.contains('off')){if($('#paneHome').classList.contains('off'))showPane('home');else $('#play').click();return}
  if(G.started&&!e.repeat&&menu.classList.contains('off')){
   if(k==='m'){G.mapOpen?closeMap():openMap();return}
   if(k==='escape'&&G.mapOpen){closeMap();return}
@@ -39,15 +68,15 @@ addEventListener('keydown',e=>{
  else if(k==='q')G.cycleWeapon();
  else if(k==='r')G.reload();
  else if(k>='1'&&k<='6')G.selectWeapon(+k-1);
- else if(k==='c'){if(G.activeVehicle)G.toast('First-person sirf paidal chalte waqt');else{G.fp=!G.fp;G.player.visible=!G.fp;G.toast(G.fp?'First-person':'Third-person')}}
- else if(k==='n'){timeMode=(timeMode+1)%3;$('#optT').value=timeMode;G.toast(['Auto day/night','Day','Night'][timeMode])}
+ else if(k==='c'){if(G.activeVehicle)G.toast('First-person is only available on foot');else{G.fp=!G.fp;G.player.visible=!G.fp;G.toast(G.fp?'First-person':'Third-person')}}
+ else if(k==='n'){timeMode=(timeMode+1)%3;$('#sTime').value=timeMode;S.time=timeMode;saveS();G.toast(['Auto day/night','Day','Night'][timeMode])}
  else if(k==='t'){G.respawn();G.toast('Respawn')}
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;G.mouseDown=false;G.aiming=false});
 document.addEventListener('mousemove',e=>{
  if(!G.started||G.paused||!(locked||drag))return;
- const z=G.aiming?fov/65:1;
+ const z=(G.aiming?fov/S.fov:1)*S.sens;
  G.camYaw-=e.movementX*.0025*z;G.camPitch=clamp(G.camPitch+e.movementY*.002*z,-.1,1.1);idle=0;
 });
 canvas.addEventListener('mousedown',e=>{
@@ -73,8 +102,8 @@ function initAudio(){
 }
 G.sfx=(name,vol=1,x,z)=>{
  if(!audio.ctx||!audio.on)return;
- if(x!==undefined){const t=G.activeVehicle?G.activeVehicle.g.position:G.player.position;vol*=clamp(1-Math.hypot(x-t.x,z-t.z)/120,0,1)}
- if(vol<=.02)return;
+ if(x!==undefined){const t=G.pos();vol*=clamp(1-Math.hypot(x-t.x,z-t.z)/120,0,1)}
+ vol*=S.vol;if(vol<=.02)return;
  const c=audio.ctx,t0=c.currentTime;
  const noise=(dur,type,f,q,gain,fEnd,d=0)=>{
   const s=c.createBufferSource();s.buffer=audio.nb;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t0+d);if(fEnd)fl.frequency.exponentialRampToValueAtTime(fEnd,t0+d+dur);fl.Q.value=q;
@@ -102,10 +131,10 @@ function updateAudio(){
  if(G.engineEvt){
   const o=audio.ctx.createOscillator(),g=audio.ctx.createGain(),t=audio.ctx.currentTime;
   o.type='sawtooth';o.frequency.setValueAtTime(G.engineEvt>0?60:140,t);o.frequency.linearRampToValueAtTime(G.engineEvt>0?170:40,t+.5);
-  g.gain.setValueAtTime(audio.on?.05:0,t);g.gain.linearRampToValueAtTime(0,t+.6);o.connect(g);g.connect(audio.ctx.destination);o.start(t);o.stop(t+.65);G.engineEvt=0;
+  g.gain.setValueAtTime(audio.on?.05*S.vol:0,t);g.gain.linearRampToValueAtTime(0,t+.6);o.connect(g);g.connect(audio.ctx.destination);o.start(t);o.stop(t+.65);G.engineEvt=0;
  }
  audio.osc.frequency.value=48+(v?Math.abs(v.speed)*4.2:0);
- audio.gain.gain.value=audio.on&&v&&v.engine&&!G.paused?.035:0;
+ audio.gain.gain.value=audio.on&&v&&v.engine&&!G.paused?.035*S.vol:0;
 }
 
 // ---------- day / night
@@ -114,16 +143,16 @@ function updateSky(dt){
  const a=tod*Math.PI*2,s=Math.sin(a),k=clamp(s*2.2+.35,0,1);
  sky.copy(skyNight).lerp(skyDay,k);scene.background.copy(sky);scene.fog.color.copy(sky);
  hemi.intensity=.25+.7*k;sun.intensity=.12+.88*k;G.setNight(1-k);G.dark=1-k;
- G.pedLimit=Math.round(G.peds.length*(.3+.7*k));
+ G.pedLimit=Math.round(G.peds.length*(.3+.7*k)*(G.pedScale||.7));
  const nf=G.dark>.5;if(nf!==nightFlag){nightFlag=nf;G.refreshLights()}
  return new V3(Math.cos(a)*150,Math.max(s,.18)*150,60);
 }
 
 // ---------- camera (with aim zoom)
 function updateCamera(dt,sunOff){
- const v=G.activeVehicle,t=v?v.g.position:G.player.position,w=G.WP[G.weapon];
+ const v=G.activeVehicle,t=G.pos(),w=G.WP[G.weapon];
  sun.target.position.copy(t);sun.position.copy(t).add(sunOff);
- const tf=G.aiming&&!v&&!G.dead?w.zoom:65;fov+=(tf-fov)*Math.min(1,dt*10);
+ const tf=G.aiming&&!v&&!G.dead?w.zoom:S.fov;fov+=(tf-fov)*Math.min(1,dt*10);
  if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
  if(v){idle+=dt;if(idle>1.3)G.camYaw=G.lerpAng(G.camYaw,v.speed<-1?v.a+Math.PI:v.a,Math.min(1,dt*2.2))}
  const cy=G.camYaw,p=G.camPitch;
@@ -144,12 +173,12 @@ function updateCamera(dt,sunOff){
 const marker=new THREE.Mesh(new THREE.CylinderGeometry(3,3,70,24,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));
 marker.position.y=35;scene.add(marker);
 function newMission(){
- const p=G.player.position;let x,z,d,n=0;
+ const p=G.pos();let x,z,d,n=0;
  do{x=Math.round(G.rnd(-7,7))*40;z=Math.round(G.rnd(-7,7))*40;d=Math.hypot(x-p.x,z-p.z)}while(d<140&&++n<40);
  mission={x,z,time:d/9+25};marker.position.set(x,0,z);marker.position.y=35;
 }
 function updateMission(dt){
- if(!mission||G.dead)return;const p=G.player.position,r=G.activeVehicle?7:4;mission.time-=dt;
+ if(!mission||G.dead)return;const p=G.pos(),r=G.activeVehicle?7:4;mission.time-=dt;
  if(Math.hypot(p.x-mission.x,p.z-mission.z)<r){
   const late=mission.time<0,pay=Math.round((120+Math.hypot(mission.x,mission.z)*.3)*(late?1:1.6));
   G.addMoney(pay);
@@ -166,7 +195,7 @@ function edgeSeg(e,s0,s1){
 }
 function computeRoute(){
  if(!wp){route=null;return}
- const t=G.activeVehicle?G.activeVehicle.g.position:G.player.position,A=G.snap(t.x,t.z),B=G.snap(wp.x,wp.z);
+ const t=G.pos(),A=G.snap(t.x,t.z),B=G.snap(wp.x,wp.z);
  if(!A||!B){route=null;return}
  const N=G.N,dist=new Float64Array(N.length).fill(1e18),prev=new Int32Array(N.length).fill(-1),prevE=new Array(N.length),done=new Uint8Array(N.length);
  const relax=(n,d,via,e)=>{if(d<dist[n]){dist[n]=d;prev[n]=via;prevE[n]=e}};
@@ -192,9 +221,9 @@ function computeRoute(){
  }
  pts.push([wp.x,wp.z]);route=pts;
 }
-function setWaypoint(x,z){wp={x,z};routeT=0;computeRoute();G.toast('Waypoint laga diya (sirf map par dikhega)')}
-function clearWaypoint(){if(wp){wp=null;route=null;G.toast('Waypoint hata diya')}}
-function checkWp(){if(!wp)return;const t=G.activeVehicle?G.activeVehicle.g.position:G.player.position;if(Math.hypot(t.x-wp.x,t.z-wp.z)<25){wp=null;route=null;G.toast('Waypoint par pahunch gaye!')}}
+function setWaypoint(x,z){wp={x,z};routeT=0;computeRoute();G.toast('Waypoint set (shown on the map only)')}
+function clearWaypoint(){if(wp){wp=null;route=null;G.toast('Waypoint removed')}}
+function checkWp(){if(!wp)return;const t=G.pos();if(Math.hypot(t.x-wp.x,t.z-wp.z)<25){wp=null;route=null;G.toast('You reached the waypoint!')}}
 $('#fmap').addEventListener('mousedown',e=>{
  e.preventDefault();
  if(e.button===2){clearWaypoint();return}
@@ -210,7 +239,7 @@ const IMG={x:-W.cx*4,z:-W.cy*4,w:W.imgW*4,h:W.imgH*4};
 const mapC=$('#map'),mc=mapC.getContext('2d'),MW=mapC.width,MH=mapC.height;
 function strokeEdge(c,e,mul){c.beginPath();e.pts.forEach((p,i)=>i?c.lineTo(p.x,p.z):c.moveTo(p.x,p.z))}
 function drawMap(dt){
- const cam=G.camYaw,v=G.activeVehicle,t=v?v.g.position:G.player.position;
+ const cam=G.camYaw,v=G.activeVehicle,t=G.pos();
  mapK+=((v?.55:.9)-mapK)*Math.min(1,dt*3);
  const K=mapK,rad=Math.hypot(MW,MH)/2/K+8;
  mc.fillStyle='#2a3350';mc.fillRect(0,0,MW,MH);
@@ -239,7 +268,7 @@ function drawMap(dt){
 }
 const fm=$('#fmap').getContext('2d'),PX=x=>x*.25+W.cx,PZ=z=>z*.25+W.cy;
 function drawFull(){
- const v=G.activeVehicle,t=v?v.g.position:G.player.position;
+ const v=G.activeVehicle,t=G.pos();
  fm.clearRect(0,0,736,705);if(img.complete)fm.drawImage(img,0,0,736,705);
  fm.lineJoin='round';
  for(const e of G.E){fm.strokeStyle=e.grid?'#59636c':'#f0e2ad';fm.lineWidth=e.grid?1.2:2;fm.beginPath();e.pts.forEach((p,i)=>i?fm.lineTo(PX(p.x),PZ(p.z)):fm.moveTo(PX(p.x),PZ(p.z)));fm.stroke()}
@@ -260,9 +289,9 @@ function locName(p){
 
 // ---------- HUD
 function updateHud(){
- const v=G.activeVehicle,p=G.player.position,spd=v?Math.round(Math.abs(v.speed)*3.6):0,Pl=G.pl;
- let o='EXPLORE<br><small>Gaadi dhundo aur F dabao</small>';
- if(mission){const d=Math.round(Math.hypot(mission.x-p.x,mission.z-p.z)),t=Math.max(0,Math.ceil(mission.time));o='DELIVERY • '+d+' m<br><small>Peele marker tak pahucho • '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+(mission.time<0?' (late)':'')+'</small>'}
+ const v=G.activeVehicle,p=G.pos(),spd=v?Math.round(Math.abs(v.speed)*3.6):0,Pl=G.pl;
+ let o='EXPLORE<br><small>Find a vehicle and press F</small>';
+ if(mission){const d=Math.round(Math.hypot(mission.x-p.x,mission.z-p.z)),t=Math.max(0,Math.ceil(mission.time));o='DELIVERY • '+d+' m<br><small>Reach the yellow marker • '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+(mission.time<0?' (late)':'')+'</small>'}
  const vs=v?'ENGINE '+(v.engine?'ON':'OFF')+' • LIGHTS '+['OFF','LOW','HIGH'][v.lit]:'';
  const w=G.WP[G.weapon],a=G.ammo[G.weapon];
  const wt=v?'':w.mag?w.n+'  '+a.cur+' / '+a.res+'  ('+Math.ceil(a.res/w.mag)+' mags)'+(Pl.rel>0?'  RELOADING...':''):w.n;
@@ -278,9 +307,10 @@ function updateHud(){
 }
 
 // ---------- loop
-let last=performance.now();
+let last=performance.now(),fpsT=0,fpsN=0;
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+ fpsN++;fpsT+=dt;if(fpsT>=.5){if(S.fps)$('#fpsBox').textContent=Math.round(fpsN/fpsT)+' FPS';fpsT=0;fpsN=0}
  if(!G.paused){
   const so=updateSky(dt);G.update(dt);
   if(G.started){
@@ -292,6 +322,7 @@ function loop(now){
  if(G.mapOpen)drawFull();
  renderer.render(scene,camera);
 }
+initMenu();
 requestAnimationFrame(loop);
 G._wp=setWaypoint;G._route=()=>route;G._recompute=computeRoute;
 })();
